@@ -4,6 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../bloc/emi_bloc.dart';
+import 'app_card.dart';
+
+const _principalColor = Color(0xFF4F46E5);
+const _interestColor = Color(0xFFF97316);
 
 /// Donut chart: principal vs total interest. Drawn with CustomPainter,
 /// so no chart package is needed.
@@ -18,25 +22,29 @@ class BreakupChart extends StatelessWidget {
         final r = s.result;
         if (r == null) return const SizedBox.shrink();
 
-        final scheme = Theme.of(context).colorScheme;
         final interestShare = r.totalInterest / r.totalPayment;
         final principalShare = 1 - interestShare;
 
         return Padding(
           padding: const EdgeInsets.only(top: 16),
-          child: Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
+          child: AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Payment breakup',
+                    style:
+                        TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
                   SizedBox(
                     width: 130,
                     height: 130,
                     child: CustomPaint(
                       painter: _DonutPainter(
                         principalShare: principalShare,
-                        principalColor: scheme.primary,
-                        interestColor: scheme.tertiary,
+                        principalColor: _principalColor,
+                        interestColor: _interestColor,
                       ),
                     ),
                   ),
@@ -45,14 +53,15 @@ class BreakupChart extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _legend(scheme.primary, 'Principal', principalShare),
+                        _legend(_principalColor, 'Principal', principalShare),
                         const SizedBox(height: 12),
-                        _legend(scheme.tertiary, 'Interest', interestShare),
+                        _legend(_interestColor, 'Interest', interestShare),
                       ],
                     ),
                   ),
-                ],
-              ),
+                  ],
+                ),
+              ],
             ),
           ),
         );

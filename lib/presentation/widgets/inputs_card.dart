@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../domain/entities/tenure_unit.dart';
 import '../bloc/emi_bloc.dart';
+import 'app_card.dart';
+import 'loan_slider_field.dart';
 
 class InputsCard extends StatelessWidget {
   const InputsCard({super.key});
@@ -11,54 +12,59 @@ class InputsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bloc = context.read<EmiBloc>();
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: BlocBuilder<EmiBloc, EmiState>(
-          builder: (context, s) => Column(
+    return AppCard(
+      child: BlocBuilder<EmiBloc, EmiState>(
+        builder: (context, s) {
+          final years = s.unit == TenureUnit.years;
+          return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              TextField(
-                decoration: InputDecoration(
-                  labelText: 'Loan amount',
-                  prefixText: '₹ ',
-                  errorText: s.amountError,
-                  border: const OutlineInputBorder(),
-                ),
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-                ],
+              const Text('Loan details',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 12),
+              LoanSliderField(
+                label: 'Loan amount',
+                value: s.amount,
+                error: s.amountError,
+                prefix: '₹ ',
+                min: 100000,
+                max: 10000000,
+                divisions: 99,
+                minLabel: '₹1 L',
+                maxLabel: '₹1 Cr',
+                format: (v) => v.round().toString(),
                 onChanged: (v) => bloc.add(AmountChanged(v)),
               ),
-              const SizedBox(height: 16),
-              TextField(
-                decoration: InputDecoration(
-                  labelText: 'Interest rate (per year)',
-                  suffixText: '%',
-                  errorText: s.rateError,
-                  border: const OutlineInputBorder(),
-                ),
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-                ],
+              const SizedBox(height: 8),
+              LoanSliderField(
+                label: 'Interest rate (per year)',
+                value: s.rate,
+                error: s.rateError,
+                suffix: '%',
+                min: 1,
+                max: 30,
+                divisions: 58,
+                minLabel: '1%',
+                maxLabel: '30%',
+                format: (v) => v.toStringAsFixed(1),
                 onChanged: (v) => bloc.add(RateChanged(v)),
               ),
-              const SizedBox(height: 16),
-              TextField(
-                decoration: InputDecoration(
-                  labelText: 'Tenure',
-                  errorText: s.tenureError,
-                  border: const OutlineInputBorder(),
-                ),
-                keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              const SizedBox(height: 8),
+              LoanSliderField(
+                label: 'Tenure',
+                value: s.tenure,
+                error: s.tenureError,
+                suffix: years ? 'years' : 'months',
+                decimal: false,
+                min: 1,
+                max: years ? 30 : 360,
+                divisions: years ? 29 : 359,
+                minLabel: years ? '1 yr' : '1 mo',
+                maxLabel: years ? '30 yrs' : '360 mo',
+                format: (v) => v.round().toString(),
                 onChanged: (v) => bloc.add(TenureChanged(v)),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 8),
               SegmentedButton<TenureUnit>(
                 segments: const [
                   ButtonSegment(value: TenureUnit.years, label: Text('Years')),
@@ -69,8 +75,8 @@ class InputsCard extends StatelessWidget {
                     bloc.add(TenureUnitChanged(sel.first)),
               ),
             ],
-          ),
-        ),
+          );
+        },
       ),
     );
   }

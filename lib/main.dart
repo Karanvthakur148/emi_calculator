@@ -16,12 +16,20 @@ class App extends StatelessWidget {
       title: 'EMI Calculator',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorSchemeSeed: Colors.indigo,
         useMaterial3: true,
+        colorSchemeSeed: const Color(0xFF4F46E5),
+        scaffoldBackgroundColor: const Color(0xFFF4F5FF),
       ),
       home: BlocProvider(
-        create: (_) => EmiBloc(const CalculateEmi()),
-        child: const EmiPage(),
+        // Manual DI keeps the sample small; swap for get_it if the app grows.
+        // Sensible defaults so the screen opens with a result already visible.
+        create: (_) => EmiBloc(const CalculateEmi())
+          ..add(const AmountChanged('1000000'))
+          ..add(const RateChanged('9'))
+          ..add(const TenureChanged('5')),
+        child: SafeArea(
+          top: false,
+            child: const EmiPage()),
       ),
     );
   }
